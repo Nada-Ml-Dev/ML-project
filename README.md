@@ -3,9 +3,42 @@
 Complete Machine Learning & MLOps pipeline predicting heart disease (`HeartDisease`) using `heart.csv`, training and comparing **3 distinct models** (`LogisticRegression`, `RandomForestClassifier`, `GradientBoostingClassifier`).
 
 ## Project Structure
-- `notebooks/exploration.ipynb`: Data cleaning, feature importance, One-Hot Encoding, training 3 models, Confusion Matrix & saving baseline model.
-- `src/heart_prediction/`: Modular Python package with Pydantic validation, structured logging (`structlog`), MLflow tracking/registry, and FastAPI.
-- `Dockerfile`: Containerized API service.
+ml-project/
+├── data/
+│   └── heart.csv                     # Clinical dataset (918 records, 11 features + target)
+├── model/
+│   └── model.bin                     # Exported champion Scikit-Learn pipeline artifact
+├── notebooks/
+│   └── exploration.ipynb             # EDA, mutual information/correlation analysis, confusion matrix
+├── src/
+│   └── heart_prediction/
+│       ├── config.py                 # Centralized paths, feature lists, threshold (0.4), MLflow URI
+│       ├── train.py                  # Data cleaning, 3-model training, MLflow experiment logging
+│       ├── register.py               # Champion selection & @champion alias assignment in registry
+│       ├── export.py                 # Exports @champion model to model/model.bin
+│       ├── schemas.py                # Pydantic input range validation & response schemas
+│       └── api.py                    # FastAPI app (/health, /predict) with structlog observability
+├── Dockerfile                        # Containerized FastAPI inference service
+├── pyproject.toml                    # Project dependencies & uv script entry points
+└── uv.lock                           # Locked dependency graph
+
+
+## Architecture & Workflow
+
+```text
+data/heart.csv
+      │
+      ▼
+[ train.py ] ──► Cleans data, fits DictVectorizer + Classifier pipelines, logs runs to MLflow (SQLite)
+      │
+      ▼
+[ register.py ] ──► Selects top validation accuracy run, registers to MLflow Model Registry as @champion
+      │
+      ▼
+[ export.py ] ──► Loads models:/heart-model@champion and exports standalone model/model.bin
+      │
+      ▼
+[ api.py ] ──► FastAPI service loads model.bin at startup, validates via Pydantic, serves /predict
 
 ## How to Run
 1. Install dependencies:
