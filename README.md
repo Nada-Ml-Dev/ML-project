@@ -3,6 +3,8 @@
 Complete Machine Learning & MLOps pipeline predicting heart disease (`HeartDisease`) using `heart.csv`, training and comparing **3 distinct models** (`LogisticRegression`, `RandomForestClassifier`, `GradientBoostingClassifier`).
 
 ## Project Structure
+
+```text
 ml-project/
 ├── data/
 │   └── heart.csv                     # Clinical dataset (918 records, 11 features + target)
@@ -21,6 +23,8 @@ ml-project/
 ├── Dockerfile                        # Containerized FastAPI inference service
 ├── pyproject.toml                    # Project dependencies & uv script entry points
 └── uv.lock                           # Locked dependency graph
+```
+
 
 
 ## Architecture & Workflow
